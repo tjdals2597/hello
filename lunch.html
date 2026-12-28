@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이번 주 점심 메뉴 후보</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1f2933;
+    --muted: #5b6770;
+    --line: #d8dee3;
+    --accent: #2f6f4e;
+    --bg: #f7f5f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 48px 24px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 40px 40px 32px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    letter-spacing: -0.01em;
+  }
+  .period {
+    margin: 0 0 28px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  caption {
+    text-align: left;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding-bottom: 10px;
+  }
+  th, td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: #eef2ee;
+    color: var(--accent);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) { background: #fbfaf7; }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  .note {
+    margin: 24px 0 0;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 600px) {
+    main { padding: 24px 18px; }
+    th, td { padding: 10px 10px; font-size: 0.92rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>이번 주 점심 메뉴 후보</h1>
+  <p class="period">2026년 12월 21일(월요일) ~ 12월 27일(일요일)</p>
+
+  <table>
+    <caption>점심 메뉴 후보 5가지</caption>
+    <thead>
+      <tr>
+        <th scope="col">요일</th>
+        <th scope="col">날짜</th>
+        <th scope="col">메뉴</th>
+        <th scope="col">비고</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>월요일</td>
+        <td>12월 21일</td>
+        <td>김치찌개 백반</td>
+        <td>따뜻한 국물에 밥과 함께 먹기 좋아요</td>
+      </tr>
+      <tr>
+        <td>화요일</td>
+        <td>12월 22일</td>
+        <td>비빔밥</td>
+        <td>채소 반찬과 고추장으로 비벼 먹는 메뉴</td>
+      </tr>
+      <tr>
+        <td>수요일</td>
+        <td>12월 23일</td>
+        <td>돈까스 정식</td>
+        <td>든든한 한 끼로 좋아요</td>
+      </tr>
+      <tr>
+        <td>목요일</td>
+        <td>12월 24일</td>
+        <td>칼국수</td>
+        <td>따뜻한 국물이 생각날 때 좋아요</td>
+      </tr>
+      <tr>
+        <td>금요일</td>
+        <td>12월 25일</td>
+        <td>파스타</td>
+        <td>가볍게 먹기 좋은 메뉴예요</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">주말(12월 26일~27일)은 메뉴 후보에서 빼 두었어요.</p>
+</main>
+</body>
+</html>

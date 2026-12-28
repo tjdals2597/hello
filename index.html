@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="모르는 단어를 넣으면 쉬운 말로 설명해 주는 사전">
+  <title>쉬운 말 사전</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1 class="title">쉬운 말 사전</h1>
+      <p class="subtitle">모르는 단어를 넣으면 쉬운 말로 설명해요</p>
+    </header>
+
+    <main>
+      <section class="card search-card" aria-labelledby="search-heading">
+        <h2 id="search-heading" class="card-title">단어를 찾아보세요</h2>
+        <div class="search-box">
+          <label class="sr-only" for="word-input">찾을 단어</label>
+          <input id="word-input" type="text" placeholder="예: 알고리즘" autocomplete="off">
+          <button id="lookup-btn" type="button" class="btn-primary">찾아보기</button>
+        </div>
+      </section>
+
+      <section class="card result-card" aria-labelledby="result-heading">
+        <h2 id="result-heading" class="card-title">검색 결과</h2>
+        <div id="result" class="result-body">
+          <p class="result-term" id="result-term"></p>
+          <p class="result-meaning" id="result-meaning"></p>
+          <p class="result-example" id="result-example"></p>
+        </div>
+      </section>
+
+      <section class="card history-card" aria-labelledby="history-heading">
+        <div class="history-head">
+          <h2 id="history-heading" class="card-title">찾아본 단어</h2>
+          <button id="clear-history" type="button" class="btn-ghost">기록 지우기</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="history-empty" hidden>아직 찾아본 단어가 없어요. 위에서 단어를 입력해 보세요.</p>
+      </section>
+
+      <p class="notice">사전에 있는 단어만 설명해요. 없는 단어는 다시 확인해 주세요.</p>
+    </main>
+  </div>
+
+  <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

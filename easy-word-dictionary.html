@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="모르는 단어를 넣으면 쉬운 말로 설명해 주는 사전">
+  <title>쉬운 말 사전</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-soft: #f7f9fc;
+  --text: #1b1f24;
+  --muted: #4f5a66;
+  --accent: #1d5fc4;
+  --accent-dark: #164b9e;
+  --accent-soft: #e8f0fb;
+  --border: #dde3ea;
+  --radius: 20px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.hero {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 2rem;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+main {
+  display: grid;
+  gap: 18px;
+}
+
+.card {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(24, 39, 64, 0.06);
+}
+
+.card-title {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.search-box {
+  display: flex;
+  gap: 10px;
+}
+
+.search-box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1.5px solid #c3ccd6;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+}
+
+.search-box input::placeholder {
+  color: #6b7683;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(29, 95, 196, 0.18);
+}
+
+.btn-primary {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible {
+  outline: 3px solid rgba(29, 95, 196, 0.45);
+  outline-offset: 2px;
+}
+
+.result-body {
+  min-height: 0;
+}
+
+.result-term {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.result-meaning {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.result-example {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #2b3440;
+  overflow-wrap: anywhere;
+}
+
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.history-head .card-title {
+  margin: 0;
+}
+
+.btn-ghost {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1.5px solid #c3ccd6;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #33404d;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-soft);
+}
+
+.btn-ghost:disabled {
+  color: #7a8490;
+  cursor: not-allowed;
+  background: #f3f5f8;
+}
+
+.history-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  padding: 14px 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.history-term {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-term:focus-visible {
+  outline: 3px solid rgba(29, 95, 196, 0.45);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.history-empty {
+  margin: 0;
+  padding: 20px 16px;
+  border: 1.5px dashed #c3ccd6;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.notice {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding: 28px 16px 48px;
+  }
+
+  .title {
+    font-size: 1.625rem;
+  }
+
+  .search-box {
+    flex-direction: column;
+  }
+
+  .search-box input,
+  .btn-primary {
+    width: 100%;
+  }
+
+  .btn-primary {
+    min-height: 52px;
+  }
+
+  .card {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .result-term {
+    font-size: 1.375rem;
+  }
+
+  .history-head {
+    align-items: stretch;
+  }
+
+  .history-head .btn-ghost {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.9375rem;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1 class="title">쉬운 말 사전</h1>
+      <p class="subtitle">모르는 단어를 넣으면 쉬운 말로 설명해요</p>
+    </header>
+
+    <main>
+      <section class="card search-card" aria-labelledby="search-heading">
+        <h2 id="search-heading" class="card-title">단어를 찾아보세요</h2>
+        <div class="search-box">
+          <label class="sr-only" for="word-input">찾을 단어</label>
+          <input id="word-input" type="text" placeholder="예: 알고리즘" autocomplete="off">
+          <button id="lookup-btn" type="button" class="btn-primary">찾아보기</button>
+        </div>
+      </section>
+
+      <section class="card result-card" aria-labelledby="result-heading">
+        <h2 id="result-heading" class="card-title">검색 결과</h2>
+        <div id="result" class="result-body">
+          <p class="result-term" id="result-term"></p>
+          <p class="result-meaning" id="result-meaning"></p>
+          <p class="result-example" id="result-example"></p>
+        </div>
+      </section>
+
+      <section class="card history-card" aria-labelledby="history-heading">
+        <div class="history-head">
+          <h2 id="history-heading" class="card-title">찾아본 단어</h2>
+          <button id="clear-history" type="button" class="btn-ghost">기록 지우기</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="history-empty" hidden>아직 찾아본 단어가 없어요. 위에서 단어를 입력해 보세요.</p>
+      </section>
+
+      <p class="notice">사전에 있는 단어만 설명해요. 없는 단어는 다시 확인해 주세요.</p>
+    </main>
+  </div>
+
+  <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+
+  <script>
+window.WORDS = {
+  "알고리즘": {
+    "meaning": "문제를 풀기 위해 정해진 순서대로 따라가는 방법을 말해요. 요리 레시피처럼 단계가 분명해야 제대로 작동해요. 같은 일이라도 어떻게 처리하느냐에 따라 더 빨라질 수도 있고 느려질 수도 있어요.",
+    "example": "길을 찾는 앱이 쓰는 알고리즘 덕분에 가장 짧은 길로 갈 수 있었어요."
+  },
+  "변수": {
+    "meaning": "값을 담아 두는 이름표가 붙은 상자 같은 것이에요. 프로그램 안에서 그 상자에 숫자를 넣었다가 나중에 다시 꺼내 쓸 수 있어요. 상자의 이름은 사람이 알아보기 쉽게 짓는 것이 좋아요.",
+    "example": "프로그래밍에서 나이를 변수에 담아 두고 나중에 다시 불러 썼어요."
+  },
+  "배열": {
+    "meaning": "여러 개의 값을 순서대로 한 줄로 모아 둔 것을 말해요. 첫 번째 값부터 차례로 꺼낼 수 있어서 같은 종류의 정보를 다룰 때 편해요. 이름을 여러 개 모아 둘 때 자주 써요.",
+    "example": "반 친구 이름들을 배열에 담아 하나씩 불러 봤어요."
+  },
+  "데이터베이스": {
+    "meaning": "여러 가지 정보를 체계적으로 모아 두는 곳을 말해요. 필요한 것만 골라 찾거나 고칠 수 있어서 종이 장부보다 편해요. 가게나 회사에서 손님 기록과 주문 내용을 관리할 때 자주 써요.",
+    "example": "동네 미용실이 손님 기록을 데이터베이스에 정리해 두고 바로 찾아봤어요."
+  },
+  "api": {
+    "meaning": "서로 다른 프로그램이 정해진 방식으로 대화할 수 있게 해 주는 통로예요. 우리가 직접 문을 두드리지 않아도 필요한 정보를 주고받을 수 있게 해 줘요. 날씨 앱이 날씨 정보를 받아 오는 것도 이런 통로 덕분이에요.",
+    "example": "여행 앱이 날씨 정보를 받아 오는 api를 통해 최신 기온을 보여 줬어요."
+  },
+  "컴파일러": {
+    "meaning": "사람이 쓴 코드를 컴퓨터가 알아듣는 형태로 미리 바꿔 주는 프로그램이에요. 사람이 쓰기 편한 말로 쓴 것을 기계가 실행할 수 있는 것으로 바꿔 줘요. 미리 바꿔 두기 때문에 실행 전에 실수를 점검할 수도 있어요.",
+    "example": "개발자가 컴파일러로 코드를 바꿔 컴퓨터가 실행할 수 있게 했어요."
+  },
+  "클라우드": {
+    "meaning": "내 컴퓨터가 아니라 인터넷 너머의 다른 컴퓨터 공간을 빌려 쓰는 방식이에요. 파일이나 프로그램을 그곳에 두고 어디서든 꺼낼 수 있어요. 직접 큰 기계를 사지 않아도 저장 공간을 넓게 쓸 수 있다는 장점이 있어요.",
+    "example": "사진들을 클라우드에 올려 두니 다른 컴퓨터에서도 볼 수 있었어요."
+  },
+  "머신러닝": {
+    "meaning": "컴퓨터가 규칙만 입력받는 대신 여러 예시에서 스스로 패턴을 배우는 방법이에요. 많이 보여 줄수록 비슷한 새로운 상황에서 더 잘 맞히는 경향이 있어요. 다만 배운 예시에 없는 상황에서는 틀릴 수도 있어요.",
+    "example": "메일 필터가 스팸 메일을 많이 보면서 어떤 것을 걸러야 할지 배우게 됐어요."
+  },
+  "인공지능": {
+    "meaning": "사람의 학습이나 판단 같은 일을 흉내 내는 기술이에요. 머신러닝은 그 안에서 컴퓨터가 예시로 배우는 부분을 가리켜요. 모든 인공지능이 꼭 스스로 생각하는 것은 아니에요.",
+    "example": "음성 비서가 내 말을 알아듣고 답을 주는 것도 인공지능의 한 예예요."
+  },
+  "암호화": {
+    "meaning": "정보를 알아볼 수 없는 모양으로 바꿔서 아무나 읽지 못하게 하는 일이에요. 원래 모양으로 되돌리는 열쇠가 있어야 다시 읽을 수 있어요. 인터넷 비밀번호나 결제 정보를 지킬 때 많이 써요.",
+    "example": "사이트에 비밀번호를 넣을 때 암호화로 보호된다고 안내받았어요."
+  },
+  "서버": {
+    "meaning": "여러 사람의 요청을 받아 답을 주는 컴퓨터나 그 프로그램이에요. 웹사이트가 열리면 서버에 접속해 필요한 화면을 받아 오는 식으로 일해요. 여러 명이 동시에 써도 처리하도록 준비하는 경우가 많아요.",
+    "example": "친구가 단체 사진을 올리자 서버의 저장 공간에 사진이 쌓였어요."
+  },
+  "네트워크": {
+    "meaning": "컴퓨터나 기기들이 서로 연결되어 정보를 주고받는 체계예요. 인터넷도 이런 네트워크의 큰 예라고 볼 수 있어요. 연결이 끊기면 자료를 주고받는 일도 함께 멈춰요.",
+    "example": "와이파이가 끊기자 네트워크 연결이 안 되어 영상이 안 열렸어요."
+  },
+  "오픈소스": {
+    "meaning": "프로그램의 원천 코드를 공개해서 누구나 보고 고치거나 나눠 쓸 수 있게 한 것이에요. 무료로 쓸 수 있는 경우가 많고 여러 사람이 함께 개선하기도 해요. 다만 공개 여부와 사용 조건은 프로그램마다 다를 수 있어요.",
+    "example": "개발자가 오픈소스로 공개된 도구를 가져다 자기 프로그램에 썼어요."
+  },
+  "캐시": {
+    "meaning": "자주 쓰는 것을 가까이 빠르게 꺼내 볼 수 있게 잠깐 저장해 두는 곳이에요. 매번 처음부터 다시 계산하는 대신 이미 만들어 둔 결과를 재사용해서 빨라져요. 저장한 내용이 오래되면 다시 만들어야 할 수도 있어요.",
+    "example": "앱을 다시 열 때 캐시에 남아 있어서 화면이 더 빨리 떴어요."
+  },
+  "백업": {
+    "meaning": "원래 자료가 사라지거나 망가지지 않도록 따로 복사해 두는 것이에요. 컴퓨터가 고장 나도 백업해 둔 곳에서 자료를 다시 살릴 수 있어요. 중요한 자료는 한 곳에만 두지 않는 것이 좋아요.",
+    "example": "노트북이 고장 나서 미리 해 둔 백업으로 문서를 되찾았어요."
+  },
+  "묘사": {
+    "meaning": "어떤 일이나 사람의 모습, 느낌을 말로 자세히 그려 내는 것이에요. 보는 사람이 머릿속으로 그림을 그릴 수 있게 구체적으로 표현해요. 중요한 점을 골라 담아 너무 많이 나열하지 않는 것이 좋아요.",
+    "example": "그는 바다를 묘사하면서 파도 소리와 짠 냄새까지 이야기했어요."
+  },
+  "완곡": {
+    "meaning": "직접 말하기 어려운 것을 부드럽게 돌려서 표현하는 것이에요. 상대가 불편하지 않도록 말투를 고르는 데 쓰여요. 다만 너무 돌리면 뜻이 흐려질 수 있어서 상황에 맞게 써야 해요.",
+    "example": "완곡하게 거절해서 친구가 서운하지 않도록 했어요."
+  },
+  "숙고": {
+    "meaning": "무엇을 하기 전에 충분히 생각하고 따져 보는 것이에요. 즉흥적으로 결정하기보다 여러 가능성을 살펴볼 때 필요해요. 시간이 걸리더라도 중요한 결정에는 숙고가 도움이 돼요.",
+    "example": "큰 구매를 하기 전에 하루 동안 숙고했어요."
+  },
+  "모순": {
+    "meaning": "서로 맞지 않아서 둘 다 참일 수 없는 말이나 상황을 말해요. 앞에서 한 말과 뒤에서 한 말이 어긋나도 모순이라고 해요. 모순을 찾으면 무엇이 잘못됐는지 짚어 볼 수 있어요.",
+    "example": "그는 항상 정직하다고 말했지만 약속을 어겨서 모순이 생겼어요."
+  },
+  "익명": {
+    "meaning": "누구인지 이름을 밝히지 않은 상태예요. 이름을 모르면 그 사람이 누구인지 알 수 없어요. 온라인에서는 익명으로 글을 쓰거나 의견을 낼 수 있어요.",
+    "example": "익명으로 올라온 제보 덕분에 문제가 빠르게 알려졌어요."
+  },
+  "유보": {
+    "meaning": "어떤 일을 바로 하지 않고 잠시 미루거나 결정을 보류하는 것이에요. 더 많은 정보를 기다릴 때 쓰기도 해요. 다만 유보가 길어지면 기회를 놓칠 수도 있어요.",
+    "example": "계약서를 바로 서명하지 않고 잠시 유보하기로 했어요."
+  },
+  "절제": {
+    "meaning": "하고 싶은 것을 참거나 필요한 만큼만 쓰는 것이에요. 지나치지 않게 스스로를 다스리는 태도이기도 해요. 절제가 있으면 더 오래 좋은 상태를 지킬 수 있어요.",
+    "example": "단 음식을 좋아했지만 절제하려고 한 개만 먹었어요."
+  },
+  "통찰": {
+    "meaning": "겉으로 보이지 않는 이유나 흐름을 빠르게 알아채는 힘이에요. 그냥 많이 아는 것과는 다를 수 있어요. 여러 부분을 묶어 전체를 보는 데 도움이 돼요.",
+    "example": "그는 대화에서 상대의 불안을 통찰하고 부드럽게 말했어요."
+  },
+  "낙관": {
+    "meaning": "앞으로 좋은 일이 생길 것이라고 기대하는 마음이에요. 어려움을 봐도 잘 될 수 있다고 보는 태도예요. 낙관이 지나치면 준비된 대처를 미루게 될 수도 있어요.",
+    "example": "시험이 어려워도 괜찮다고 낙관하며 공부 계획을 세웠어요."
+  },
+  "열망": {
+    "meaning": "어떤 것을 강하게 이루고 싶어 하는 마음이에요. 단순히 좋아하는 것보다 더 간절한 느낌이에요. 열망이 크면 열심히 준비하게 되는 경우가 많아요.",
+    "example": "그는 새 작품에 대한 열망을 감추지 못했어요."
+  },
+  "대비": {
+    "meaning": "일어날 일에 미리 준비하거나 서로 다른 것을 나란히 비교해 보는 것이에요. 문맥에 따라 뜻이 달라질 수 있어서 문장으로 확인하는 것이 좋아요. 위험할 때를 미리 준비하는 것도 대비예요.",
+    "example": "비가 올 것에 대비해 우산을 챙겼어요."
+  },
+  "윤곽": {
+    "meaning": "무엇이 무엇인지 알 수 있게 보이는 대략적인 모습이나 범위를 말해요. 세부 사항보다 큰 그림을 먼저 볼 때 쓰는 말이에요. 윤곽이 잡히면 다음 단계를 정하기 쉬워져요.",
+    "example": "여행 계획을 세우기 전에 전체적인 윤곽부터 잡았어요."
+  }
+};
+</script>
+  <script>
+const STORAGE_KEY = 'easy-word-history-v1';
+const MAX_HISTORY = 30;
+
+const input = document.getElementById('word-input');
+const lookupButton = document.getElementById('lookup-btn');
+const result = document.getElementById('result');
+const resultTerm = document.getElementById('result-term');
+const resultMeaning = document.getElementById('result-meaning');
+const resultExample = document.getElementById('result-example');
+const historyList = document.getElementById('history-list');
+const historyEmpty = document.getElementById('history-empty');
+const clearButton = document.getElementById('clear-history');
+const status = document.getElementById('status');
+
+const dictionary = createDictionary();
+let history = loadHistory();
+
+result.hidden = true;
+
+function createDictionary() {
+  const words = window.WORDS || {};
+  const entries = Object.keys(words).map(function (word) {
+    return {
+      word: word,
+      meaning: words[word].meaning,
+      example: words[word].example
+    };
+  });
+  const index = Object.create(null);
+  entries.forEach(function (entry) {
+    index[entry.word.toLowerCase()] = entry;
+  });
+  return index;
+}
+
+function findWord(term) {
+  const entry = dictionary[term.trim().toLowerCase()];
+  if (!entry) {
+    return null;
+  }
+  return {
+    term: entry.word,
+    meaning: entry.meaning,
+    example: entry.example
+  };
+}
+
+function normalizeTerm(term) {
+  return term.trim().toLowerCase();
+}
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return [];
+    }
+    const saved = JSON.parse(raw);
+    if (!Array.isArray(saved)) {
+      return [];
+    }
+    return saved
+      .filter(function (item) {
+        return item && typeof item.term === 'string';
+      })
+      .map(function (item) {
+        return {
+          term: item.term,
+          meaning: typeof item.meaning === 'string' ? item.meaning : '',
+          example: typeof item.example === 'string' ? item.example : '',
+          at: typeof item.at === 'string' ? item.at : new Date().toISOString()
+        };
+      })
+      .slice(0, MAX_HISTORY);
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+  } catch (error) {
+    return;
+  }
+}
+
+function renderHistory() {
+  historyList.replaceChildren();
+  historyEmpty.hidden = history.length > 0;
+
+  history.forEach(function (entry) {
+    const item = document.createElement('li');
+    item.className = 'history-item';
+
+    const term = document.createElement('button');
+    term.type = 'button';
+    term.className = 'history-term';
+    term.textContent = entry.term;
+
+    item.appendChild(term);
+    item.addEventListener('click', function () {
+      showWord(entry.term, false);
+    });
+    historyList.appendChild(item);
+  });
+}
+
+function addHistory(entry) {
+  const key = normalizeTerm(entry.term);
+  history = history.filter(function (item) {
+    return normalizeTerm(item.term) !== key;
+  });
+  history.unshift(entry);
+  history = history.slice(0, MAX_HISTORY);
+  saveHistory();
+}
+
+function showWord(rawTerm, record) {
+  const term = rawTerm.trim();
+  const found = findWord(term);
+
+  if (found) {
+    resultTerm.textContent = found.term;
+    resultMeaning.textContent = found.meaning;
+    resultExample.textContent = found.example;
+    status.textContent = '사전에서 찾았어요.';
+  } else {
+    resultTerm.textContent = term;
+    resultMeaning.textContent = '아직 사전에 없는 단어예요. 다른 단어로 다시 찾아볼까요?';
+    resultExample.textContent = '';
+    status.textContent = '아직 사전에 없는 단어예요.';
+  }
+
+  result.hidden = false;
+
+  if (record) {
+    addHistory({
+      term: found ? found.term : term,
+      meaning: found ? found.meaning : '',
+      example: found ? found.example : '',
+      at: new Date().toISOString()
+    });
+  }
+
+  renderHistory();
+}
+
+function handleLookup() {
+  const term = input.value.trim();
+  if (!term) {
+    status.textContent = '단어를 입력해 주세요.';
+    return;
+  }
+  showWord(term, true);
+}
+
+lookupButton.addEventListener('click', handleLookup);
+
+input.addEventListener('keydown', function (event) {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    handleLookup();
+  }
+});
+
+clearButton.addEventListener('click', function () {
+  history = [];
+  saveHistory();
+  renderHistory();
+  status.textContent = '기록을 비웠어요.';
+});
+
+renderHistory();
+status.textContent = "단어를 입력한 뒤 '찾아보기'를 누르거나 Enter를 눌러 보세요.";
+</script>
+</body>
+</html>
